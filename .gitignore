@@ -1,3 +1,18 @@
+# Local configuration and secrets (the example file stays tracked)
 .env
+.env.*
+!.env.example
+
+# Python environments, caches and scraper output
+.venv/
+venv/
 __pycache__/
+*.pyc
 books.json
+*.log
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

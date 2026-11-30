@@ -1,4 +1,4 @@
-requests
-beautifulsoup4
-supabase
-python-dotenv
+requests==2.32.5
+beautifulsoup4==4.15.0
+supabase==2.33.0
+python-dotenv==1.2.1
