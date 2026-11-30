@@ -9,7 +9,7 @@ Examples
 --------
     python scraper.py --max-books 5            # quick test: 5 books
     python scraper.py --max-pages 2            # first 2 pages (40 books)
-    python scraper.py                          # whole site (1,000 books, ~10 min)
+    python scraper.py                          # whole site (1,000 books, ~15 min)
     python scraper.py --max-pages 2 --db       # same, and save to Supabase
     python scraper.py --max-pages 2 --db --simulate   # demo run with fake price changes
 """
@@ -238,7 +238,7 @@ def main():
     parser.add_argument("--max-books", type=int, help="stop after N books")
     parser.add_argument("--output", default="books.json", help="JSON output file")
     parser.add_argument("--db", action="store_true", help="also save to Supabase")
-    parser.add_argument("--simulate", action="store_true", help="fake price changes (demo, needs --db)")
+    parser.add_argument("--simulate", action="store_true", help="fake price changes for demonstration, in the JSON file and with --db")
     parser.add_argument("--base-url", default=BASE_URL, help=argparse.SUPPRESS)  # for local testing
     parser.add_argument("--from-json", help="skip scraping: load this earlier output file into Supabase")
     args = parser.parse_args()
