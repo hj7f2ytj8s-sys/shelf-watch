@@ -71,7 +71,7 @@ books.toscrape.com never changes its prices, so `--simulate` creates a run with 
 | `--output FILE` | Name of the JSON file (default `books.json`) |
 | `--db` | Also save the run to Supabase |
 | `--simulate` | Add artificial price changes (marked as simulated) |
-| `--from-json FILE` | Load an earlier output file instead of scraping; use together with `--db` |
+| `--from-json FILE` | Load an earlier output file into Supabase instead of scraping. It writes to the database even without `--db` |
 
 ## Setup
 
@@ -146,7 +146,7 @@ Claude Code found and resolved this problem while preparing the project for publ
 - The page downloads the whole price history each time, so it grows with every run.
 - "Default" and "Add a comment" appear as categories because the source site uses them.
 - The database's public roles still hold Supabase's default write permissions; Row Level Security blocks inserts, updates and deletes (see [`AUDIT.md`](AUDIT.md)).
-- Not tested: running `schema.sql` on a new project, writing to a real database after these changes, Windows, Linux and browsers other than Chrome.
+- Not tested: running `schema.sql` on a new project, writing to a real database after these changes, Python versions other than 3.9.6, Windows, Linux and browsers other than Chrome.
 
 **Assistance**
 - AI: the code, database schema, front end and first README were created with Claude (Anthropic) from the author's instructions. Claude Code then audited the project, fixed the issues it found, ran the tests, took the screenshots and revised this README ([`AUDIT.md`](AUDIT.md)).
