@@ -61,3 +61,45 @@ Before fixing, tests on `d49df02` reproduced findings 7, 8 and 9. After the fixe
 | # | Type | Finding | Location | Decision and fix |
 |---|---|---|---|---|
 | 22 | Confirmed | The label "Run 2 (sim.)" was cut off in the price chart. | `index.html` | **Fixed:** the chart points were moved inward. |
+
+## Round 2
+
+- **Date:** 2026-11-30
+- **Commit audited:** `55b6553`
+
+### What was checked
+
+- The same prompt, with the round 1 searches repeated on the updated history (6 commits): Git status, tracked and ignored files, history paths, secrets, email addresses and local paths, commit email types, ignore rules.
+- The code changes reviewed, and the new README compared with the code.
+- README section headings and relative links, image metadata, and the content of the default branch.
+- Database security advisors, row level security and policies again, read only.
+
+### Results
+
+- No secret key, password or private key; the publishable key remains the only key. One email-like match inside the compressed pixel data of a screenshot is not text.
+- No metadata chunks in the screenshots; all README links resolve.
+- The database advisors reported nothing; five tables had row level security and five read-only policies.
+
+### Findings and decisions
+
+| # | Type | Finding | Location | Decision and fix |
+|---|---|---|---|---|
+| 23 | Confirmed | The default branch does not yet contain the fixes or the new documentation. | `main` | **To resolve** by merging the pull request for this branch. |
+| 24 | Confirmed | The README implied that `--from-json` needs `--db` to write to the database; it writes without it. | `README.md`, `scraper.py` | **Fixed** in the README; behaviour unchanged. |
+| 25 | Improvement | The README allows Python 3.9 or newer, but only 3.9.6 was tested. | `README.md` | **Documented** in the README. |
+| 26 | Possible concern | The new commits carry a private relay email address, unlike the first commit. | Git history | **Accepted:** a relay address hides the real one. |
+
+## Remaining limitations and accepted risks
+
+- No `LICENSE` file (finding 14) and no automated tests in the repository (finding 13).
+- Default write permissions of the public database roles remain (finding 15).
+- Scraper behaviour listed in finding 17, and no script for the snapshot (finding 16).
+- The database can pause again (finding 10).
+- Author name and email addresses of the relay or no-reply type in Git history (findings 21 and 26).
+
+## Not verified
+
+- Writing to the real database after the changes, and running `schema.sql` on a new project.
+- Other Python versions, Windows, Linux and browsers other than Chrome.
+- Terms of use of Supabase and Google Fonts, and rights to the cover images on the practice site.
+- A pattern search and manual review cannot prove that no sensitive data or security problem exists.
