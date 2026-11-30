@@ -89,6 +89,17 @@ Before fixing, tests on `d49df02` reproduced findings 7, 8 and 9. After the fixe
 | 25 | Improvement | The README allows Python 3.9 or newer, but only 3.9.6 was tested. | `README.md` | **Documented** in the README. |
 | 26 | Possible concern | The new commits carry a private relay email address, unlike the first commit. | Git history | **Accepted:** a relay address hides the real one. |
 
+## Final check (2026-11-30)
+
+On a fresh clone of commit `b4b9a93`, made without a login:
+
+- `requirements.txt` installed in a new environment, and a 5-book scrape finished without errors.
+- All 6 database saving checks (stand-in client) and all 26 front end checks passed without console errors.
+- The page also loaded live data with `SNAPSHOT` set to `null`, as the Setup section describes for another database; the author's database stood in.
+- The repeated history search (8 commits) found nothing new.
+
+This was not a third audit round.
+
 ## Remaining limitations and accepted risks
 
 - No `LICENSE` file (finding 14) and no automated tests in the repository (finding 13).
