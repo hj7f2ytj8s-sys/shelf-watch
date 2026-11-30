@@ -168,3 +168,7 @@ create policy "public read" on public.scrape_runs   for select to anon, authenti
 create policy "public read" on public.books         for select to anon, authenticated using (true);
 create policy "public read" on public.price_history for select to anon, authenticated using (true);
 create policy "public read" on public.stock_history for select to anon, authenticated using (true);
+
+-- Second barrier: the public roles only need to read, so remove their other permissions.
+revoke insert, update, delete, truncate, references, trigger
+on all tables in schema public from anon, authenticated;
