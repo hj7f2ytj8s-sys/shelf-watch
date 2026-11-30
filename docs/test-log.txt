@@ -1,0 +1,67 @@
+Shelf Watch test log
+
+Date:     2026-11-30
+Code:     commit 7c67fe0 (feature/docs-and-audit)
+System:   macOS, Python 3.9.6, Google Chrome 158 (headless)
+Method:   tests run by Claude Code. The test scripts are not part of this
+          repository.
+
+Static checks
+PASS  scraper.py parses
+PASS  node --check on the script in index.html
+
+Scraper against books.toscrape.com (no database; generic User-Agent)
+PASS  5-book test run: 5 books, 0 errors
+PASS  full run: 50 listing pages, 1,000 books, 0 errors, 0 retries, about 14 minutes
+PASS  1,000 unique UPCs in 50 categories; no missing UPC, title, rating,
+      price, quantity or links (2 books have no description on the site)
+Both runs used the scraper.py in the commit above.
+
+Saving to the database (stand-in client; no database was contacted)
+PASS  real data loaded from a file is stored as real
+PASS  real data keeps its collection time as the run start
+PASS  run succeeds with one price per book
+PASS  --simulate marks the run as simulated
+PASS  a simulated file loaded without --simulate stays marked as simulated
+PASS  a file without a simulated field is treated as real
+
+Front end (opened as a local file, reading the live Supabase database)
+The three-run check uses made-up data inside the open page. The snapshot
+checks block the database address.
+PASS  page loads live data from Supabase
+PASS  page renders in standards mode
+PASS  page declares its character set
+PASS  pound signs display correctly
+PASS  summary shows 1,000 books, 50 categories, 2 runs, 50 price changes
+PASS  price change table lists 12 rows
+PASS  changes are labelled with the simulated run 2
+PASS  catalogue shows the first 50 of 1,000 books
+PASS  title search finds one book
+PASS  empty search shows a message
+PASS  category filter shows only Poetry (19 books)
+PASS  sort by price, low to high
+PASS  sort by price, high to low
+PASS  sort by rating, five stars first
+PASS  sort by stock, low to high
+PASS  "Only changed prices" shows 50 books
+PASS  "Show 50 more" shows 100 rows
+PASS  picking a book opens its card
+PASS  price chart shows two runs, one simulated
+PASS  chart labels fit inside the chart
+PASS  cover image loads
+PASS  card links to the book on the source site
+PASS  with three runs, a change seen in run 2 is labelled run 2 (shown: Run 2)
+PASS  phone-sized window uses a 390 px layout (layout 390 px, content 390 px)
+PASS  with the database unreachable, the saved snapshot is shown and labelled
+PASS  in snapshot mode, changes are labelled run 2
+Console errors or warnings: none (not counted while the database was blocked on purpose)
+
+The same tests on the original commit d49df02 failed for: standards mode,
+character set declaration, run label with three runs, 390 px phone layout,
+chart labels, and loading a simulated file without --simulate.
+
+Result: all 6 database checks, 26 front end checks, 3 scraper checks
+and 2 static checks passed.
+
+Not tested: writing to the real database, running schema.sql on a new project,
+Windows, Linux and other browsers.

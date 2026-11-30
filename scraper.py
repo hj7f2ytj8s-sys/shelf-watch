@@ -247,11 +247,13 @@ def main():
         with open(args.from_json, encoding="utf-8") as f:
             data = json.load(f)
         books = data["books"]
+        started_at = data["collected_at"]
         if args.simulate:
             simulate_price_changes(books)
-        save_to_supabase(books, data.get("errors", []), data["pages_scraped"],
-                         data["collected_at"] if not args.simulate else datetime.now(timezone.utc).isoformat(),
-                         args.simulate)
+            started_at = datetime.now(timezone.utc).isoformat()
+        # A file written with --simulate holds fake prices, with or without the flag now.
+        simulated = args.simulate or bool(data.get("simulated"))
+        save_to_supabase(books, data.get("errors", []), data["pages_scraped"], started_at, simulated)
         return
 
     started_at = datetime.now(timezone.utc).isoformat()

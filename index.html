@@ -1,3 +1,8 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shelf Watch</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,7 +45,7 @@
 }
 * { box-sizing: border-box; }
 body {
-  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-block: 28px 48px;
 }
@@ -133,6 +138,8 @@ footer { border-top: 1px solid var(--line); padding-top: 16px; display: grid; ga
 footer ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 @media (prefers-reduced-motion: no-preference) { tbody tr { transition: background-color .12s; } }
 </style>
+</head>
+<body>
 
 <div class="wrap">
   <header>
@@ -154,7 +161,7 @@ footer ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
   <section aria-labelledby="changes-h">
     <div class="section-head">
       <h2 id="changes-h">Price changes</h2>
-      <p>Books whose price differs from the previous run, largest moves first.</p>
+      <p>Every price change between scrape runs, largest moves first.</p>
     </div>
     <div class="table-box">
       <table>
@@ -233,21 +240,21 @@ async function fetchAll(path) {
 
 async function loadLive() {
   const [books, hist, runs, changes] = await Promise.all([
-    fetchAll("book_latest?select=id,upc,title,category,rating,price,in_stock,quantity,observed_at,product_url,image_url&order=title"),
-    fetchAll("price_history?select=book_id,run_id,price,scraped_at&order=scraped_at"),
+    fetchAll("book_latest?select=id,upc,title,category,rating,price,in_stock,quantity,observed_at,product_url,image_url&order=title,id"),
+    fetchAll("price_history?select=book_id,run_id,price,scraped_at&order=scraped_at,id"),
     fetchAll("scrape_runs?select=id,started_at,finished_at,status,books_scraped,is_simulated&order=id"),
-    fetchAll("price_changes?select=book_id,title,scraped_at,previous_price,price,change&order=change"),
+    fetchAll("price_changes?select=book_id,title,scraped_at,previous_price,price,change&order=change,book_id,scraped_at"),
   ]);
-  return { books, history: hist.map((h) => [h.book_id, h.run_id, h.price]), runs, changes };
+  return { books, history: hist.map((h) => [h.book_id, h.run_id, h.price, h.scraped_at]), runs, changes };
 }
 
 function ingest(data) {
   state.books = data.books;
   state.byId = new Map(data.books.map((b) => [b.id, b]));
   state.history = new Map();
-  for (const [bookId, runId, price] of data.history) {
+  for (const [bookId, runId, price, at] of data.history) { // the saved snapshot has no "at"
     if (!state.history.has(bookId)) state.history.set(bookId, []);
-    state.history.get(bookId).push({ runId, price: Number(price) });
+    state.history.get(bookId).push({ runId, price: Number(price), at });
   }
   state.runs = data.runs;
   state.runById = new Map(data.runs.map((r) => [r.id, r]));
@@ -291,22 +298,27 @@ function changeChip(change) {
   return `<span class="chip ${c < 0 ? "down" : "up"}">${c < 0 ? "▼" : "▲"} ${gbp(Math.abs(c)).replace("£", "£")}</span>`;
 }
 
+// The run that observed a change: match the observation time, otherwise the price step.
+function changeRunId(c) {
+  const hist = state.history.get(c.book_id) || [];
+  const found = hist.find((h) => h.at && h.at === c.scraped_at) ||
+    hist.find((h, i) => i > 0 && h.price === Number(c.price) && hist[i - 1].price === Number(c.previous_price));
+  return found ? found.runId : null;
+}
+
 function renderChanges() {
   const body = $("changes-body");
   if (!state.changes.length) {
     body.innerHTML = `<tr><td colspan="5" class="note">No price changes yet. They appear here after a second scrape run finds a different price.</td></tr>`;
     return;
   }
-  const runAt = new Map(); // scraped_at -> run, via history
   body.innerHTML = state.changes.slice(0, 12).map((c) => {
-    const hist = state.history.get(c.book_id) || [];
-    const runId = hist.length ? hist[hist.length - 1].runId : null;
     return `<tr class="clickable${c.book_id === state.selected ? " selected" : ""}" data-id="${c.book_id}">
       <td class="title-cell"><button type="button" data-id="${c.book_id}">${esc(c.title)}</button></td>
       <td class="r num">${gbp(c.previous_price)}</td>
       <td class="r num">${gbp(c.price)}</td>
       <td class="r">${changeChip(c.change)}</td>
-      <td>${runLabel(state.runById.get(runId))}</td>
+      <td>${runLabel(state.runById.get(changeRunId(c)))}</td>
     </tr>`;
   }).join("") + (state.changes.length > 12 ? `<tr><td colspan="5" class="note">${state.changes.length - 12} more. Tick “Only changed prices” in the catalogue to see them all.</td></tr>` : "");
 }
@@ -351,7 +363,7 @@ function chartSVG(points) {
   const prices = points.map((p) => p.price);
   let lo = Math.min(...prices), hi = Math.max(...prices);
   if (hi - lo < 1) { lo -= 1; hi += 1; }
-  const x = (i) => points.length === 1 ? W / 2 : padL + 24 + (i * (W - padL - padR - 48)) / (points.length - 1);
+  const x = (i) => points.length === 1 ? W / 2 : padL + 36 + (i * (W - padL - padR - 72)) / (points.length - 1);
   const y = (v) => padT + (H - padT - padB) * (1 - (v - lo) / (hi - lo));
   const path = points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p.price).toFixed(1)}`).join(" ");
   const base = H - padB;
@@ -439,3 +451,5 @@ $("more").addEventListener("click", () => { state.shown += 50; renderBooks(); })
   }
 })();
 </script>
+</body>
+</html>
