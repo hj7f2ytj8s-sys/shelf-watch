@@ -120,19 +120,15 @@ docs/              screenshots and test log
 
 ## Learning
 
-- **Separate facts from observations:** a title belongs to a book, while price and stock belong to a book in a particular run. This keeps history without repeating data.
-- **Choose a stable key:** titles can repeat, so the UPC identifies a book.
-- **Two keys, two roles:** the publishable key may appear in the web page only because Row Level Security allows it to read and nothing else. The secret key stays in `.env`.
-- **Scraping details:** the text encoding has to be set so that "£" is read correctly, and pauses between requests are polite.
-- **Let the database derive changes:** a window function (`lag()`) finds the moments a price changed.
+- I learned that a scraper copies information from a website page by page, and that it should pause between pages and try again if a page does not load.
+- I learned why the database adds new price and stock rows on every run instead of overwriting them: that is how a price history is kept.
+- I learned that a book is identified by its UPC code, not its title, because two different books can have the same title.
+- I learned that the key in the web page can only read data, while the secret key stays in a local file that is never uploaded. I ran an SQL command in Supabase myself to remove database permissions the project did not need.
 
-### Challenge: simulated prices could be saved as real
-
-Claude Code found and resolved this problem while preparing the project for publication.
-
-- **Problem**: a file written with `--simulate` records that its prices are artificial, but loading it later with `--from-json` ignored that record. Unless `--simulate` was repeated, the run was stored as real data.
-- **Approach**: reproduced it with a stand-in for the database client, changed the loader to respect the file's `simulated` field, and ran the same test again.
-- **Takeaway**: information about where data came from has to travel with the data through every step.
+### Challenge: Fake prices could be saved as real ones
+- **Problem**: The practice site never changes its prices, so Shelf Watch can make up test price changes that are marked as simulated. Claude Code found that loading a saved test file could store these fake prices as if they were real.
+- **Approach**: Claude Code found and fixed this, not me. I reviewed what the problem was so I could explain it.
+- **Takeaway**: Test data must be kept clearly separate from real data, or the price history can no longer be trusted.
 
 ## Limitations and assistance
 
@@ -149,6 +145,7 @@ Claude Code found and resolved this problem while preparing the project for publ
 
 **Assistance**
 - AI: the code, database schema, front end and first README were created with Claude (Anthropic) from the author's instructions. Claude Code then audited the project, fixed the issues it found, ran the tests, took the screenshots and revised this README ([`AUDIT.md`](AUDIT.md)).
+- Claude (Opus 5.5, Anthropic) drafted the Learning section from a project summary written by Claude Code; I checked it and confirmed it is accurate.
 - External code: the Python packages requests, Beautiful Soup, supabase and python-dotenv with the packages they depend on (all pinned in `requirements.txt`); the typefaces Bricolage Grotesque and IBM Plex from Google Fonts.
 - License: the code is available under the [MIT License](LICENSE). It does not cover the book data or cover images, and reuse rights for those were not checked.
 - Data: book information and cover images from books.toscrape.com, a site made for practising scraping.
