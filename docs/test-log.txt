@@ -1,8 +1,9 @@
 Shelf Watch test log
 
-Date:     2026-11-30
-Code:     commit 7c67fe0 (feature/docs-and-audit)
-System:   macOS, Python 3.9.6, Google Chrome 158 (headless)
+Date:     2026-12-01
+Code:     commit bc8db81 (fix/audit-round-3)
+System:   macOS, Python 3.15.2 with the packages in requirements.txt,
+          Google Chrome 158 (headless)
 Method:   tests run by Claude Code. The test scripts are not part of this
           repository.
 
@@ -10,12 +11,16 @@ Static checks
 PASS  scraper.py parses
 PASS  node --check on the script in index.html
 
+Installation
+PASS  pip install -r requirements.txt in a new environment, no broken requirements
+
 Scraper against books.toscrape.com (no database; generic User-Agent)
 PASS  5-book test run: 5 books, 0 errors
-PASS  full run: 50 listing pages, 1,000 books, 0 errors, 0 retries, about 14 minutes
+PASS  full run: 50 listing pages, 1,000 books, 0 errors, 0 retries, about 13 minutes
 PASS  1,000 unique UPCs in 50 categories; no missing UPC, title, rating,
       price, quantity or links (2 books have no description on the site)
-Both runs used the scraper.py in the commit above.
+An earlier full run stopped after 282 books because the computer went to sleep
+and lost the network. The run above was made with sleep prevented.
 
 Saving to the database (stand-in client; no database was contacted)
 PASS  real data loaded from a file is stored as real
@@ -25,7 +30,15 @@ PASS  --simulate marks the run as simulated
 PASS  a simulated file loaded without --simulate stays marked as simulated
 PASS  a file without a simulated field is treated as real
 
-Front end (opened as a local file, reading the live Supabase database)
+Reading the live database with the supabase library and the publishable key
+PASS  read categories: 50 rows
+PASS  read books: 1000 rows
+PASS  read scrape_runs: 2 rows
+PASS  read price_history: 2000 rows
+PASS  read price_changes: 50 rows
+
+Front end (opened as a local file, reading the live Supabase database, after
+the public roles' write permissions were removed)
 The three-run check uses made-up data inside the open page. The snapshot
 checks block the database address.
 PASS  page loads live data from Supabase
@@ -56,12 +69,11 @@ PASS  with the database unreachable, the saved snapshot is shown and labelled
 PASS  in snapshot mode, changes are labelled run 2
 Console errors or warnings: none (not counted while the database was blocked on purpose)
 
-The same tests on the original commit d49df02 failed for: standards mode,
-character set declaration, run label with three runs, 390 px phone layout,
+The tests of the original commit d49df02 (2026-11-30) failed for: standards
+mode, character set declaration, run label with three runs, 390 px phone layout,
 chart labels, and loading a simulated file without --simulate.
 
-Result: all 6 database checks, 26 front end checks, 3 scraper checks
-and 2 static checks passed.
+Result: all checks listed above passed.
 
 Not tested: writing to the real database, running schema.sql on a new project,
-Windows, Linux and other browsers.
+other Python versions, Windows, Linux and other browsers.

@@ -38,8 +38,8 @@ The secret search was later tested against fake samples. It missed an assignment
 | 11 | Improvement | `.env.local`, virtual environments, logs and system files were not ignored. | `.gitignore` | **Fixed:** rules added; `.env.example` stays tracked. |
 | 12 | Improvement | Package versions were not pinned. | `requirements.txt` | **Fixed:** pinned to the tested versions. |
 | 13 | Improvement | No automated tests. | repository | **Documented:** README and test log. |
-| 14 | Improvement | No `LICENSE` file. | repository root | **Open:** the choice of license is the author's. |
-| 15 | Improvement | The database's public roles hold default write permissions. Row level security blocks inserts, updates and deletes; revoking them would add a second barrier. | Supabase grants | **Documented:** not changed, because database access during the audit was read only. |
+| 14 | Improvement | No `LICENSE` file. | repository root | **Fixed** after round 3: the author chose the MIT License. |
+| 15 | Improvement | The database's public roles hold default write permissions. Row level security blocks inserts, updates and deletes; revoking them would add a second barrier. | Supabase grants | **Fixed** after round 3: the author ran the command below; checked on 2026-11-30. |
 | 16 | Improvement | No script regenerates the embedded snapshot. | `index.html` | **Documented** in the README. |
 | 17 | Improvement | Saving a run is not one transaction, a failing listing page ends the run unsaved, and file loads stamp prices with the loading time. | `scraper.py` | **Documented** in the README. |
 | 18 | Possible concern | Paged requests sorted by non-unique columns could skip or repeat rows. Three live fetches returned every row once. | `index.html` lines 236–239 | **Fixed** as a precaution: unique tie-breakers added. |
@@ -47,7 +47,7 @@ The secret search was later tested against fake samples. It missed an assignment
 | 20 | Possible concern | Opening the page contacts Supabase, Google Fonts and books.toscrape.com. | `index.html` | **Documented** in the README. |
 | 21 | Possible concern | Commit metadata includes the author's name; the email is a GitHub no-reply address. | Git history | **Accepted.** |
 
-To recommend for finding 15 (not run or tested), in the Supabase SQL Editor:
+Command for finding 15, run in the Supabase SQL Editor after round 3 and added to `schema.sql`:
 
 ```sql
 revoke insert, update, delete, truncate, references, trigger
@@ -84,9 +84,9 @@ Before fixing, tests on `d49df02` reproduced findings 7, 8 and 9. After the fixe
 
 | # | Type | Finding | Location | Decision and fix |
 |---|---|---|---|---|
-| 23 | Confirmed | The default branch does not yet contain the fixes or the new documentation. | `main` | **To resolve** by merging the pull request for this branch. |
+| 23 | Confirmed | The default branch does not yet contain the fixes or the new documentation. | `main` | **Fixed:** merged with pull request #1 (commit `b096f9d`). |
 | 24 | Confirmed | The README implied that `--from-json` needs `--db` to write to the database; it writes without it. | `README.md`, `scraper.py` | **Fixed** in the README; behaviour unchanged. |
-| 25 | Improvement | The README allows Python 3.9 or newer, but only 3.9.6 was tested. | `README.md` | **Documented** in the README. |
+| 25 | Improvement | The README allows Python 3.9 or newer, but only 3.9.6 was tested. | `README.md` | **Documented** in the README; after round 3 the requirement became Python 3.11.5, tested with 3.15.2. |
 | 26 | Possible concern | The new commits carry a private relay email address, unlike the first commit. | Git history | **Accepted:** a relay address hides the real one. |
 
 ## Final check (2026-11-30)
@@ -100,17 +100,46 @@ On a fresh clone of commit `b4b9a93`, made without a login:
 
 This was not a third audit round.
 
+## Round 3
+
+- **Date:** 2026-11-30
+- **Commit audited:** `b096f9d` (`main`)
+- **Run by:** the author submitted the course audit prompt to Claude Code in a separate session for this project.
+
+### What was checked
+
+Reported by that session: Git state, a secret search of all 10 commits, the published key, `.env.example`, personal data, a read-only database check, dependencies and their advisories, the README topics and the pull request text. It ran no project code and found no blocker. Its findings were then checked in the main session, which also looked up advisories for the indirect packages.
+
+### Findings and decisions
+
+| # | Type | Finding | Location | Decision and fix |
+|---|---|---|---|---|
+| 27 | Confirmed | `requests` 2.32.5 (CVE-2026-25645) and `python-dotenv` 1.2.1 (CVE-2026-28684) had known advisories. The affected functions are not used by the project. | `requirements.txt` | **Fixed:** updated; Python 3.11.5 or newer required. |
+| 28 | Confirmed | Six indirect packages (`anyio`, `h2`, `hpack`, `multidict`, `soupsieve`, `urllib3`) also had advisories. | installed packages | **Fixed:** all 36 packages updated and pinned; OSV listed no advisories for these versions on 2026-11-30. |
+| 29 | Possible concern | The public roles could still `truncate`, which row level security does not cover. Not exploited or tested. | Supabase grants | **Fixed:** the author removed the permissions; the roles now hold only read permission (finding 15). |
+| 30 | Possible concern | Names in commit history, with the course and school named, identify the author. | Git history, `README.md`, `scraper.py` | **Accepted:** coursework submitted under the author's name; history not rewritten. |
+| 31 | Possible concern | Third-party book titles and cover images are republished; rights not verified. | `index.html`, `docs/screenshots/` | **Documented** in the README. |
+| 32 | Improvement | Ignore rules missed other output files, other environment files, `env/` and assistant settings. | `.gitignore` | **Fixed.** |
+| 33 | Improvement | The help text said `--simulate` needs `--db`, but it also changes the JSON file. | `scraper.py` | **Fixed.** |
+| 34 | Improvement | The code and README gave different run times. | `scraper.py`, `README.md` | **Fixed.** |
+
+The round also repeated the outdated line for finding 23 and the missing license (finding 14), both now fixed, and the missing automated tests (finding 13).
+
+### Checks after the fixes
+
+On commit `bc8db81`, with Python 3.15.2 and the new packages, all checks in [`docs/test-log.txt`](docs/test-log.txt) passed (2026-12-01), including a full scrape and a read of the live database. A query of the database grants on 2026-12-01 showed read permission only for the public roles.
+
 ## Remaining limitations and accepted risks
 
-- No `LICENSE` file (finding 14) and no automated tests in the repository (finding 13).
-- Default write permissions of the public database roles remain (finding 15).
+- No automated tests in the repository (finding 13).
 - Scraper behaviour listed in finding 17, and no script for the snapshot (finding 16).
 - The database can pause again (finding 10).
-- Author name and email addresses of the relay or no-reply type in Git history (findings 21 and 26).
+- Names and relay or no-reply email addresses in Git history (findings 21, 26 and 30).
+- Rights to third-party book data and cover images (finding 31).
 
 ## Not verified
 
 - Writing to the real database after the changes, and running `schema.sql` on a new project.
-- Other Python versions, Windows, Linux and browsers other than Chrome.
+- Python versions other than 3.15.2, Windows, Linux and browsers other than Chrome.
 - Terms of use of Supabase and Google Fonts, and rights to the cover images on the practice site.
 - A pattern search and manual review cannot prove that no sensitive data or security problem exists.

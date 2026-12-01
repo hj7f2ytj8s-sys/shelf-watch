@@ -8,7 +8,10 @@
 venv/
 __pycache__/
 *.pyc
-books.json
+books*.json
+*.env
+env/
+.claude/settings.local.json
 *.log
 
 # Operating system and editor files

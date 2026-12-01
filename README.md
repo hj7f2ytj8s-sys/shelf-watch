@@ -25,7 +25,7 @@ books.toscrape.com  →  scraper.py  →  Supabase (schema.sql)  →  index.html
 - **Fields:** UPC, title, category, star rating, description, image and product links, price in GBP, availability and stock quantity.
 - **Politeness:** it waits 0.5 seconds after each page, uses a 15-second timeout and tries each page up to three times.
 - **Errors:** a book page that cannot be read is logged and skipped, and the run is marked `partial`. A listing page that still fails stops the whole run.
-- **Duration:** a full run reads 1,050 pages (50 listing pages and 1,000 book pages); it took 14 minutes in testing.
+- **Duration:** a full run reads 1,050 pages (50 listing pages and 1,000 book pages); it took about 13 to 14 minutes in testing.
 
 The front end collects nothing about its users. Opening it sends requests to your browser's usual destinations for this page: Supabase (data), Google Fonts (typefaces) and books.toscrape.com (cover images).
 
@@ -42,7 +42,7 @@ Stable facts about a book are stored once; everything that can change is stored 
 | `stock_history` | One stock level per book per run, append-only |
 
 Views: `book_latest` (current state of every book) and `price_changes` (only the moments a price changed, using `lag()`).
-Row Level Security: the public key can only read; the scraper writes with the server-side secret key.
+Row Level Security: the public key can only read; the scraper writes with the server-side secret key. The public database roles also hold read permission only.
 
 Two other copies of the data exist:
 
@@ -82,7 +82,7 @@ git clone https://github.com/hj7f2ytj8s-sys/shelf-watch.git
 cd shelf-watch
 ```
 
-**Run the scraper.** Requires Python 3.9 or newer (tested with 3.9.6).
+**Run the scraper.** Requires Python 3.11.5 or newer (tested with 3.15.2). Check with `python3 --version`.
 
 ```bash
 python3 -m venv .venv
@@ -145,10 +145,10 @@ Claude Code found and resolved this problem while preparing the project for publ
 - The repository has no script to regenerate the embedded snapshot.
 - The page downloads the whole price history each time, so it grows with every run.
 - "Default" and "Add a comment" appear as categories because the source site uses them.
-- The database's public roles still hold Supabase's default write permissions; Row Level Security blocks inserts, updates and deletes (see [`AUDIT.md`](AUDIT.md)).
-- Not tested: running `schema.sql` on a new project, writing to a real database after these changes, Python versions other than 3.9.6, Windows, Linux and browsers other than Chrome.
+- Not tested: running `schema.sql` on a new project, writing to a real database after these changes, Python versions other than 3.15.2, Windows, Linux and browsers other than Chrome.
 
 **Assistance**
 - AI: the code, database schema, front end and first README were created with Claude (Anthropic) from the author's instructions. Claude Code then audited the project, fixed the issues it found, ran the tests, took the screenshots and revised this README ([`AUDIT.md`](AUDIT.md)).
-- External code: the Python packages in `requirements.txt` (requests, Beautiful Soup, supabase, python-dotenv); the typefaces Bricolage Grotesque and IBM Plex from Google Fonts.
+- External code: the Python packages requests, Beautiful Soup, supabase and python-dotenv with the packages they depend on (all pinned in `requirements.txt`); the typefaces Bricolage Grotesque and IBM Plex from Google Fonts.
+- License: the code is available under the [MIT License](LICENSE). It does not cover the book data or cover images, and reuse rights for those were not checked.
 - Data: book information and cover images from books.toscrape.com, a site made for practising scraping.
